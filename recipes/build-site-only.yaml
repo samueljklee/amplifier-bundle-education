@@ -1,0 +1,49 @@
+name: build-site-only
+version: "1.0.0"
+description: >
+  Build ONLY the standalone HTML reading site from authored sections
+  (no audio, no deck, no PDF). Per-step timeout raised to 3600s so large
+  multi-section sites are not killed by the engine's default 600s cap.
+
+context:
+  sections_dir: ".design/sections"
+  assets_dir: "public/diagrams"
+  output_dir: "."
+  subject_name: ""
+  subject_slug: ""
+
+steps:
+  - id: build-site
+    type: agent
+    agent: education:agents/site-builder
+    timeout: 3600
+    prompt: >
+      Build the complete HTML reading site from the section content.
+
+      Read all sections in {{sections_dir}} in chapter order.
+      Read .design/DESIGN-SYSTEM.md for visual tokens and component patterns.
+      Read @education:context/deliverable-specs.md for the full site specification.
+
+      Inline all SVG diagrams from {{assets_dir}} using asset_ref mapping from frontmatter.
+      If a diagram asset does not exist, render a clean stub placeholder for that block.
+
+      Produce: {{output_dir}}/{{subject_slug}}-site.html
+
+      The site MUST include:
+      - Fixed nav bar with TOC toggle
+      - Sticky sidebar TOC with scroll-tracking active state
+      - All chapter sections in order with proper block rendering
+      - Inline SVG diagrams for all 'ready' diagram blocks; stub placeholders otherwise
+      - Presentation mode (CSS + JS — floating "Present" button, arrow-key navigation, speaker notes)
+      - IntersectionObserver scroll-reveal for content blocks
+      - D3 dotgraph viewer for any blocks with variant: interactive
+
+      Audio: this edition was produced WITHOUT audio (no MP3 files exist in audio/).
+      Therefore OMIT the audio player entirely — the nav bar must not show audio controls.
+      The site must render correctly with no audio assets present.
+
+      Build one self-contained standalone HTML file (inline CSS + JS; CDN allowed only
+      for D3). Write it to {{output_dir}}/{{subject_slug}}-site.html and nothing else.
+
+      If you cannot complete the site, report the specific blocker and STOP. Do NOT
+      modify any recipe, bundle, module, or engine file — only write the site HTML.
